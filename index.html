@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intelligent Drone Crop Monitoring</title>
+<meta name="description" content="Efficient drone coverage path planning, sonar obstacle avoidance, CWSI and NDVI based crop stress diagnosis for paddy fields.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<section class="blk">
+  <h1>Intelligent and Efficient Drone Traversing</h1>
+  <p>Instead of randomly or straightforwardly traversing the crop fields, the drone traverses the field intelligently and efficiently while:</p>
+  <ul>
+    <li>Maximizing Coverage of the Crop Field while taking minimum number of photos</li>
+    <li>Minimizing Total Distance Travelled</li>
+    <li>Minimizing Flight time</li>
+    <li>Maximizing value gotten out of battery life</li>
+  </ul>
+</section>
+<div class="simcard">
+<header>
+  <div id="msg"></div>
+  <div class="ctl"><label for="spd">Speed</label><input id="spd" type="range" min="60" max="1500" value="320"></div>
+  <button id="go" class="primary" disabled>Start flight</button>
+  <button id="reset">Reset</button>
+</header>
+<main id="main">
+  <canvas id="c"></canvas>
+  <div id="stats">
+    <div>RGB Images Taken: <b id="sImg">0</b> out of <b class="tot">–</b></div>
+    <div>Thermal Images Taken: <b id="sImg2">0</b> out of <b class="tot">–</b></div>
+    <div>NIR Images Taken: <b id="sImg3">0</b> out of <b class="tot">–</b></div>
+    <div><span class="k">x:</span> <span id="sX">–</span> &nbsp;<span class="k">y:</span> <span id="sY">–</span></div>
+    <div class="k" id="sExtra"></div>
+  </div>
+</main>
+</div>
+
+<section class="blk">
+  <h2>Obstacle Avoidance for prolonged Drone Durability</h2>
+  <p>Using a clever setup of a servo mounted Sonar module, we can perform basic 360° scanning for avoiding obstacles within ~4-5m range of the drone.</p>
+  <ul>
+    <li>Intended approach: Avoiding Birds and Trees</li>
+    <li>The Sonar Module used: HC-SR04</li>
+    <li>Field of View of the Module: 15°</li>
+    <li>Total turns required by the servo to cover 360 degrees: 24</li>
+  </ul>
+  <div class="radarwrap">
+    <canvas id="radar" aria-label="Servo mounted sonar scanning demo"></canvas>
+    <div id="radarStat">Scanning…</div>
+  </div>
+</section>
+
+<section class="blk">
+  <h2>Isolating Paddy Plants and Individual canopy from background soil or water</h2>
+  <ul>
+    <li>Visual Segmentation: YOLO 11n Seg isolates individual paddy hills.</li>
+    <li>Thermal Alignment: Boundary masks later guide CWSI canopy temperature extraction and NDVI calculations.</li>
+  </ul>
+  <img class="fig" alt="Paddy field with segmented paddy hills outlined in red" src="images/image_1.jpg">
+</section>
+
+<section class="blk">
+  <h2>Theoretical CWSI (Crop Water Stress Index) Baseline Modeling</h2>
+  <p class="sub">FAO-56 Penman-Monteith &amp; Jarvis-Stewart stomatal resistance estimation</p>
+  <div class="cards">
+    <div class="card"><b>Air Temp &amp; Humidity</b><span>Ambient vapor pressure deficit.</span></div>
+    <div class="card"><b>Ultrasonic Anemometer</b><span>Aerodynamic wind resistance metrics.</span></div>
+    <div class="card"><b>Solar Radiation</b><span>Net canopy energy balance.</span></div>
+  </div>
+</section>
+
+<section class="blk">
+  <h2>Normalized CWSI &amp; Stress Classification</h2>
+  <div class="two">
+    <ul>
+      <li>Actual CWSI: Derived directly from thermal canopy temperatures.</li>
+      <li>Environmental Normalization: comparing the actual CWSI and theoretical CWSI for this environment removes ambient weather noise.</li>
+      <li>The difference = (CWSI<sub>actual</sub> &minus; CWSI<sub>theoretical</sub>), mean = (CWSI<sub>actual</sub> + CWSI<sub>theoretical</sub>)/2, and multiplication = CWSI<sub>actual</sub> &times; CWSI<sub>theoretical</sub> can be used as features in an XGBoost model to find potential symptoms of various diseases, deficiencies, pest infestations or infections causing stress.</li>
+    </ul>
+    <img class="fig" alt="Thermal stress map of the paddy field" src="images/image_2.png">
+  </div>
+</section>
+
+<section class="blk">
+  <h2>NIR Vegetation Index &amp; Condition Diagnosis</h2>
+  <ul>
+    <li>Optical Setup: NoIR camera with motorized IR-cut lens.</li>
+    <li>An image is taken with NoIR, and another is taken with the IR cut lens enabled.</li>
+    <li>The images are then aligned using the LightGlue neural network paired with DISK, and then the NDVI is calculated.</li>
+  </ul>
+  <img class="fig" alt="NoIR image of the paddy field" src="images/image_3.jpg">
+</section>
+
+<section class="blk">
+  <h2>Combining Different Signals for Diagnosis</h2>
+  <ul>
+    <li>Comparing the calculated NDVI to the standard NDVI during this growth stage of Paddy hills to detect potential symptoms.</li>
+    <li>Combining the symptoms obtained from the NDVI/IR diagnosis with the symptoms obtained from the thermal stage (CWSI comparisons), to get a more concise diagnosis that can help suggest potential fertilizers or pesticides.</li>
+  </ul>
+</section>
+</div>
+<div id="cur"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
